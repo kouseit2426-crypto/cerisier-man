@@ -1,5 +1,10 @@
 [
   {
+    "matchDate": "07/11/2026",
+    "opponent": "国士舘大学",
+    "dataFile": "2026-11-07_国士舘大学.json"
+  },
+  {
     "matchDate": "31/10/2026",
     "opponent": "OWLS岩手",
     "dataFile": "2026-10-31_OWLS岩手.json"
