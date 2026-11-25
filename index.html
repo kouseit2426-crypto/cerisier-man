@@ -1912,7 +1912,7 @@ function showDetail(name, subLabel, totalStats, setRows, rotationRows, ctx) {
   show('blockAccordion', totalStats.block_attempts > 0);
   show('serveAccordion', totalStats.serve_attempts > 0);
   show('receiveAccordion', totalStats.receive_attempts > 0);
-  ['spike', 'hard', 'feint', 'block', 'serve', 'receive'].forEach(renderDetailSection);
+  ['spike', 'hard', 'feint', 'block', 'serve', 'receive'].forEach(k => renderDetailSection(k, ''));
 
   const rotationSection = document.getElementById('detailRotationSection');
   if (rotationRows && rotationRows.length) {
