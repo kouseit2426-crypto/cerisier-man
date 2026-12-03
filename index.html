@@ -2876,6 +2876,7 @@ function scCourtSvg(list) {
       const y = half === 't' ? YT + ZH * (2 - ri) : YN + 14 + ZH * ri;
       o.push(`<rect x="${x}" y="${y}" width="${ZW}" height="${ZH}" fill="${half === 't' ? '#f6f4ee' : '#fff'}" stroke="#1d2433" stroke-width="2"/>`);
       o.push(`<text x="${x + ZW / 2}" y="${y + ZH / 2 + 9}" font-size="26" font-weight="700" fill="#e6e8ee" text-anchor="middle">${z}</text>`);
+      o.push(`<line x1="${x + ZW / 2}" y1="${y}" x2="${x + ZW / 2}" y2="${y + ZH}" stroke="#d5d9e3" stroke-width="1" stroke-dasharray="3 3"/><line x1="${x}" y1="${y + ZH / 2}" x2="${x + ZW}" y2="${y + ZH / 2}" stroke="#d5d9e3" stroke-width="1" stroke-dasharray="3 3"/>`);
     }));
   });
   o.push(`<rect x="${X0 - 6}" y="${YN + 3}" width="${ZW * 3 + 12}" height="8" rx="3" fill="#1d2433"/><text x="${W / 2}" y="${YN + 9.5}" font-size="8" fill="#fff" text-anchor="middle" letter-spacing="2">NET</text>`);
@@ -2885,7 +2886,13 @@ function scCourtSvg(list) {
     const off = SC_SUB[to[1]];
     return off ? [c[0] + off[0] * ZW, c[1] + off[1] * ZH] : c;
   };
-  const items = list.filter(a => a.from && a.to && own[a.from] && opp[a.to[0]])
+  // 打った位置：'4' ならゾーンの中央、'4C' のようにA〜Dが付いていればゾーンを4分割した位置（ネットが上の向き）
+  const ownPt = (from) => {
+    const c = own[from[0]]; if (!c) return null;
+    const off = SC_SUB[from[1]];
+    return off ? [c[0] + off[0] * ZW, c[1] + off[1] * ZH] : c;
+  };
+  const items = list.filter(a => a.from && a.to && ownPt(a.from) && opp[a.to[0]])
     .sort((p, q) => (p.from + p.to + p.ev).localeCompare(q.from + q.to + q.ev));
   const arrow = (x1, y1, x2, y2, c, w, op) => {
     const ang = Math.atan2(y2 - y1, x2 - x1);
@@ -2911,8 +2918,8 @@ function scCourtSvg(list) {
   const pos = items.map(a => {
     const ko = outi[a.from] || 0; outi[a.from] = ko + 1;
     const ki = ini[a.to] || 0; ini[a.to] = ki + 1;
-    let [x1, y1] = own[a.from]; let [x2, y2] = pt(a.to);
-    x1 += spread(ko, outc[a.from], n > 36 ? 3 : 7.5, ZW * 0.4);
+    let [x1, y1] = ownPt(a.from); let [x2, y2] = pt(a.to);
+    x1 += spread(ko, outc[a.from], n > 36 ? 2.5 : 5, ZW * 0.2);
     x2 += spread(ki, inc[a.to], n > 36 ? 2.5 : 5, ZW * 0.2);
     return { a, x1, y1, x2, y2 };
   });
@@ -2965,7 +2972,7 @@ function renderSpikeCourse() {
     + (N ? `<div style="margin:4px 0 10px">${pills}</div>` : '<p class="hint">この条件では、コースが入力されたスパイクがありません。</p>')
     + `<p class="hint">決定率＝決定÷本数。効果率＝（決定－ミス－被ブロック）÷本数。選んだ選手・セットの、コースが入力されたスパイクだけで計算しています。`
     + (none ? `コースの入力がないスパイクが${none}本あります（図・数字に含みません）。` : '')
-    + `</p><p class="hint">矢印1本＝スパイク1本。始点＝打った位置、終点＝落ちたゾーン。青＝決定、黒＝継続、赤＝ミス、橙＝被ブロック。`
+    + `</p><p class="hint">矢印1本＝スパイク1本。始点＝打った位置（A〜Dの入力があればゾーンの中の細かい位置）、終点＝落ちたゾーン。青＝決定、黒＝継続、赤＝ミス、橙＝被ブロック。`
     + (info.missing ? `選んだ試合のうち${info.missing}試合は、コースのデータがないため含まれていません。` : '') + '</p>';
 }
 
